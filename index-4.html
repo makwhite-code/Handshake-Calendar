@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Handshake Calendar prototype</title>
+<meta name="claude:search" content="A student career site prototype with a built-in calendar. Save jobs, register for events and book appointments, with conflict warnings and calendar file import and export. All data is made up.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--side:#f7f7f7;--ink:#141414;--mut:#666;--line:#e3e3e3;--hi:#d3fb52;--dark:#0f2326;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#181a1a;--side:#202323;--ink:#f1f1f1;--mut:#aaa;--line:#383c3c;--dark:#2c5156}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181a1a;--side:#202323;--ink:#f1f1f1;--mut:#aaa;--line:#383c3c;--dark:#2c5156}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+nav{width:200px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:12px}
+.logo{width:36px;height:36px;border-radius:8px;background:var(--hi);color:#111;display:grid;place-items:center;font-weight:600;margin-bottom:12px}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px}
+nav button.on{background:var(--line);font-weight:600}nav hr{border:0;border-top:1px solid var(--line)}
+main{flex:1;min-width:0;padding:20px 28px}h1{font-size:22px;margin:0 0 16px}h2{font-size:17px;margin:22px 0 10px}
+button,input,select{font:inherit;color:inherit;border-radius:8px;cursor:pointer}
+button{border:1px solid var(--line);background:var(--bg);padding:7px 12px;font-weight:500}
+button.p{background:var(--dark);color:#fff;border-color:var(--dark)}
+input,select{border:1px solid var(--line);background:var(--bg);padding:7px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px}.card p{margin:4px 0 12px;color:var(--mut)}
+.wrap{overflow-x:auto}.grid{display:grid;grid-template-columns:repeat(7,minmax(90px,1fr));min-width:640px;border-left:1px solid var(--line);margin-top:12px}
+.day{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:100px;padding:4px;cursor:pointer}
+.day.today>b{background:var(--hi);color:#111;border-radius:9px;padding:1px 6px}
+.ev{display:block;width:100%;border:0;border-radius:5px;color:#fff;text-align:left;font-size:12px;padding:2px 5px;margin-top:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wk{grid-template-columns:52px repeat(7,minmax(90px,1fr))}.col{position:relative;height:640px;border-right:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 40px)}
+.col .ev{position:absolute;left:2px;width:calc(100% - 4px);margin:0;white-space:normal}.hr{height:40px;font-size:11px;color:var(--mut)}
+.hd{padding:4px;border-right:1px solid var(--line);min-width:0}
+.logo{position:relative}.logo img{position:absolute;inset:0;width:36px;height:36px;border-radius:8px}
+.col{height:1344px!important;background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 28px,color-mix(in srgb,var(--line) 45%,transparent) 28px 29px,transparent 29px 56px)!important;cursor:pointer}.hr{height:56px!important}
+.month .day{min-height:140px}.one{grid-template-columns:52px 1fr!important;min-width:0!important}
+.done{opacity:.45;text-decoration:line-through}
+.tag{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:20px;padding:3px 10px}.tag input{width:auto}.tag button{border:0;padding:0;background:none}.dot{width:16px;height:16px;border-radius:50%!important}
+[hidden]{display:none!important}
+button.g{background:var(--hi);border-color:var(--hi);color:#111;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}.top h1{margin:0}
+details{position:relative}summary{border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-weight:500;cursor:pointer;list-style:none}summary::after{content:' ▾'}summary::-webkit-details-marker{display:none}
+.menu{position:absolute;z-index:5;left:0;top:calc(100% + 4px);width:210px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 8px 24px #0003}
+.menu label{display:flex;gap:8px;padding:6px;cursor:pointer}.menu input{width:auto}.menu button{width:100%;margin-top:6px}
+.sw{display:grid;grid-template-columns:repeat(8,30px);gap:8px;justify-content:space-between}.sw input{appearance:none;width:30px;height:30px;margin:0;border:0;padding:0;border-radius:50%}.sw input:checked{outline:3px solid var(--ink);outline-offset:2px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);width:min(360px,92vw)}dialog::backdrop{background:#0007}
+dialog label{display:block;margin:8px 0}
+@media(max-width:700px){body{display:block}nav{width:auto;display:flex;overflow-x:auto}nav button{width:auto;white-space:nowrap}nav hr,.logo{display:none}main{padding:14px}}
+</style></head><body>
+<nav id="nav" aria-label="Main"></nav><main id="main"></main><dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s),TODAY='2027-01-11',KEY='hs-cal-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=(s,n=0)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return d};
+const fmt=(s,o={weekday:'short',month:'short',day:'numeric'})=>day(s).toLocaleDateString('en-US',o);
+const t12=t=>{let[h,m]=t.split(':');return(h%12||12)+':'+m+(h<12?' AM':' PM')};
+const when=x=>fmt(x.date)+(x.s?', '+t12(x.s)+' to '+t12(x.e):', all day');
+const mk=(id,title,date,s,e,color,src)=>({id,title,date,s,e,color,src});
+const COLORS=[['#8a2e3b','Maroon'],['#b23a48','Red'],['#cc5a2a','Orange'],['#a86f0c','Amber'],['#77741a','Olive'],['#4a7c23','Green'],['#1f7a4d','Emerald'],['#0f766e','Teal'],['#13758f','Cyan'],['#2166b8','Blue'],['#3f4fb5','Indigo'],['#6b45b0','Violet'],['#93399b','Plum'],['#b83b78','Pink'],['#7a5544','Brown'],['#526170','Slate']];
+const JOBS=[['j1','Product Analyst Intern','Northwind Labs','2027-01-15'],['j2','Data Intern','Harbor & Pine','2027-01-22'],['j3','Software Engineer Intern','Lumen Grid','2027-01-29']].map(([id,t,o,d])=>({id,t,o,date:d}));
+const EVENTS=[['e1','Northwind Labs info session','2027-01-12','16:00','17:00'],['e2','Resume workshop','2027-01-13','12:00','13:00'],['e3','Spring career fair','2027-01-20','11:00','13:00'],['e4','Lumen Grid coffee chat','2027-01-14','11:00','11:30']].map(([id,t,date,s,e])=>({id,t,date,s,e}));
+const SLOTS=[['a1','2027-01-11','11:00','11:30'],['a2','2027-01-13','15:30','16:00'],['a3','2027-01-15','13:00','13:30']].map(([id,date,s,e])=>({id,t:'Career center: advising with Jordan Lee',date,s,e}));
+function sample(src){const out=[];if(src!=='Teamworks'&&src!=='Google Calendar'){for(let i=0;i<4;i++)out.push(mk(src+i,src+': study group',iso(day('2027-01-14',7*i)),'19:00','20:00','#526170',src));return out}for(let i=0;i<28;i++){const d=iso(day('2027-01-11',i)),w=day(d).getDay(),add=(t,s,e,c)=>out.push(mk(src+i+t,t,d,s,e,c,src));
+if(src==='Teamworks'){if(w===1)add('Team lift','07:00','08:30','#6b45b0');if(w>1&&w<6)add('Lacrosse practice','15:00','18:00','#b23a48');if(w===6)add('Scrimmage','11:00','13:30','#b23a48')}
+else{if(w===1||w===3||w===5)add('Statistics class','09:30','10:20','#2166b8');if(w===2||w===4)add('Cognition seminar','13:40','14:55','#2166b8')}}return out}
+let st={events:[],saved:[],on:[]},view='Calendar',mode='week',cur=TODAY;
+try{st=JSON.parse(localStorage.getItem(KEY))||st}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const has=id=>st.events.some(x=>x.id===id);
+const clash=n=>st.events.filter(x=>x.s&&x.id!==n.id&&x.date===n.date&&x.s<n.e&&n.s<x.e);
+function modal(h){const d=$('#dlg');d.innerHTML=h;if(!d.open)d.showModal()}
+const note=(h,t)=>modal(`<h2>${h}</h2><p>${t}</p><button class="p" data-a="close">OK</button>`);
+function toggle(id){
+ const j=JOBS.find(x=>x.id===id),o=j||[...EVENTS,...SLOTS].find(x=>x.id===id);
+ if(has(id)){st.events=st.events.filter(x=>x.id!==id)}
+ else if(j){st.events.push(mk(id,'Apply by: '+j.t+', '+j.o,j.date,'','','#a86f0c','Handshake'))}
+ else{const c=clash(o);if(c.length)return note('Schedule conflict',`You can’t register for <b>${esc(o.t)}</b> (${when(o)}). It overlaps with:<br>`+c.map(x=>esc(x.title)+', '+when(x)).join('<br>'));
+  st.events.push(mk(id,o.t,o.date,o.s,o.e,'#0f766e','Handshake'))}
+ save();render()}
+const BASE=[['event','Event','#0f766e'],['meeting','Career center meeting','#6b45b0'],['deadline','Application deadline','#a86f0c'],['athletics','Athletics','#b23a48'],['class','Class','#2166b8'],['personal','Personal','#526170']];
+const tags=()=>st.tags||(st.tags=BASE.map(([id,name,color])=>({id,name,color})));
+const tagOf=x=>tags().find(t=>t.id===x.tag)||tags().find(t=>t.id===(x.id[0]==='j'?'deadline':x.src==='Handshake'?(x.id[0]==='a'?'meeting':'event'):x.src==='Teamworks'?'athletics':x.src==='Google Calendar'?'class':'personal'));
+const chip=x=>`<button class="ev ${x.applied?'done':''}" data-edit="${esc(x.id)}" style="background:${tagOf(x).color}" title="${esc(x.title+', '+when(x)+(x.applied?', applied':''))}">${x.s?t12(x.s).replace(':00','')+' ':''}${esc(x.title)}</button>`;
+const on=d=>st.events.filter(x=>x.date===d&&!(st.hidden||[]).includes(tagOf(x).id)).sort((a,b)=>a.s.localeCompare(b.s));
+const min=t=>{const[h,m]=t.split(':');return h*60+ +m};
+const hm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+function calendar(){
+ let body;const c=day(cur);
+ if(mode==='month'){let f=iso(new Date(c.getFullYear(),c.getMonth(),1,12));f=iso(day(f,-day(f).getDay()));
+  body='<div class="grid month">'+[...Array(42)].map((_,i)=>{const d=iso(day(f,i));return`<div class="day ${d===TODAY?'today':''}" data-new="${d}" style="opacity:${day(d).getMonth()===c.getMonth()?1:.45}"><b>${day(d).getDate()}</b>${on(d).map(chip).join('')}</div>`}).join('')+'</div>'}
+ else{const ds=mode==='day'?[cur]:[...Array(7)].map((_,i)=>iso(day(cur,i-c.getDay()))),one=mode==='day'?'one':'';
+  body=`<div class="grid wk ${one}"><div class="hd"></div>`+ds.map(d=>`<div class="hd day ${d===TODAY?'today':''}" data-new="${d}" style="min-height:0"><b>${fmt(d,{weekday:'short',day:'numeric'})}</b>${on(d).filter(x=>!x.s).map(chip).join('')}</div>`).join('')+'<div>'+[...Array(24)].map((_,i)=>`<div class="hr">${t12(i+':00').replace(/^0/,'12').replace(':00','')}</div>`).join('')+'</div>'+ds.map(d=>{const l=on(d).filter(x=>x.s);return`<div class="col" data-new="${d}" data-slot>${l.map((x,i)=>{const lap=l.slice(0,i).filter(y=>y.e>x.s).length*16;return chip(x).replace('style="',`style="top:${min(x.s)*56/60}px;height:${Math.max(24,(min(x.e)-min(x.s))*56/60)}px;left:${2+lap}px;width:calc(100% - ${4+lap}px);`)}).join('')}</div>`}).join('')+'</div>'}
+ return`<div class="top"><h1>Calendar</h1><div class="row"><button data-a="file">Import</button><button data-a="export">Export</button><input type="file" id="file" accept=".ics" hidden></div></div>
+ <div class="row"><button data-a="today">Today</button><button data-a="prev" aria-label="Previous">‹</button><button data-a="next" aria-label="Next">›</button><b>${fmt(cur,mode==='day'?{weekday:'long',month:'long',day:'numeric',year:'numeric'}:{month:'long',year:'numeric'})}</b>${['day','week','month'].map(m=>`<button class="${mode===m?'p':''}" data-mode="${m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}<details id="sync"><summary>Sync calendar</summary><div class="menu">${['Teamworks','Google Calendar',...(st.extra||[])].map(k=>`<label><input type="checkbox" value="${esc(k)}" ${st.on.includes(k)?'checked':''}>${esc(k)}</label>`).join('')}<button data-a="addcal">Add calendar</button></div></details><button class="g" data-new="${cur}">Add event</button></div>
+ <div class="row" style="margin-top:10px">${tags().map(t=>`<span class="tag"><input type="checkbox" data-show="${t.id}" aria-label="Show ${esc(t.name)}" ${(st.hidden||[]).includes(t.id)?'':'checked'}><button class="dot" data-tag="${t.id}" aria-label="Edit ${esc(t.name)} tag" style="background:${t.color}"></button><button data-tag="${t.id}">${esc(t.name)}</button></span>`).join('')}<button data-tag="">+ New tag</button></div><div class="wrap">${body}</div>`}
+const swatches=sel=>`<div class="sw" role="radiogroup" aria-label="Color">${COLORS.map(([c,n])=>`<input type="radio" name="fc" value="${c}" aria-label="${n}" title="${n}" style="background:${c}" ${c===sel?'checked':''}>`).join('')}</div>`;
+function editTag(id){const t=tags().find(y=>y.id===id)||{id:'t'+Date.now(),name:'',color:'#13758f'},custom=id&&!BASE.some(b=>b[0]===id);
+ modal(`<h2>${id?'Edit tag':'New tag'}</h2><label>Name<input id="tn" value="${esc(t.name)}"></label><p>Color applies to everything with this tag.</p>${swatches(t.color)}<p id="err" role="alert"></p><div class="row"><button class="p" id="ok">Save</button><button data-a="close">Cancel</button>${custom?'<button id="del">Delete tag</button>':''}</div>`);
+ $('#ok').onclick=()=>{const name=$('#tn').value.trim();if(!name)return $('#err').textContent='Give the tag a name.';st.tags=tags().filter(y=>y.id!==t.id);const at=BASE.findIndex(b=>b[0]===t.id);st.tags.splice(at<0?st.tags.length:at,0,{id:t.id,name,color:$('input[name=fc]:checked')?.value||t.color});save();$('#dlg').close();render()};
+ if(custom)$('#del').onclick=()=>{st.tags=tags().filter(y=>y.id!==id);st.hidden=(st.hidden||[]).filter(y=>y!==id);save();$('#dlg').close();render()}}
+const card=(t,p,id,a,b)=>`<div class="card"><b>${t}</b><p>${p}</p><button class="${has(id)?'':'p'}" data-t="${id}">${has(id)?b:a}</button></div>`;
+const sec=(h,items)=>`<h2>${h}</h2><div class="cards">${items}</div>`;
+const jobs=()=>JOBS.map(j=>card(j.t,j.o+'<br>Apply by '+fmt(j.date),j.id,'Save job','Unsave')).join('');
+function render(){
+ $('#nav').innerHTML='<div class="logo">hs<img src="logo.png" alt="" onerror="this.remove()"></div>'+['Home','Jobs','Career center','|','Inbox','Calendar','Events','People','Employers','Feed','|','AI Skills Studio','Showcase'].map(n=>n==='|'?'<hr>':`<button class="${n===view?'on':''}" data-v="${n}">${n}</button>`).join('');
+ const up=st.events.filter(x=>x.date>=TODAY).sort((a,b)=>(a.date+a.s).localeCompare(b.date+b.s)).slice(0,4);
+ $('#main').innerHTML=view==='Calendar'?calendar():view==='Jobs'?'<h1>Jobs</h1>'+sec('Recommended for you',jobs()):
+ view==='Events'?'<h1>Events</h1>'+sec('Upcoming',EVENTS.map(e=>card(e.t,when(e),e.id,'Register','Cancel registration')).join('')):
+ view==='Career center'?'<h1>Career center</h1>'+sec('Book an appointment',SLOTS.map(e=>card('Advising with Jordan Lee',when(e),e.id,'Book','Cancel booking')).join('')):
+ view==='Home'?'<h1>Welcome back, Alex</h1><div class="card row"><b style="flex:1">Lakeview College Career Center</b><button data-v="Career center">Book appointment</button><button data-v="Events">Browse events</button></div>'+sec('Coming up on your calendar',up.map(x=>`<div class="card"><b>${esc(x.title)}</b><p>${when(x)}</p><button data-v="Calendar">View calendar</button></div>`).join('')||'<p>Nothing yet. Save a job or register for an event.</p>')+sec('Jobs for you',jobs()):
+ `<h1>${view}</h1><p>This page isn’t part of the prototype.</p><button data-v="Calendar">Go to Calendar</button>`}
+function edit(x){const isNew=!x.id,cur_=isNew?'personal':tagOf(x).id,link=/^https?:\/\//i.test(x.link||'');
+ modal(`<h2>${isNew?'Add event':'Edit event'}</h2><label>Title<input id="ft" value="${esc(x.title||'')}"></label><label>Tag<select id="fg">${tags().map(t=>`<option value="${t.id}" ${t.id===cur_?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label><label>Date<input id="fd" type="date" value="${esc(x.date)}"></label><div class="row" style="flex-wrap:nowrap"><label>Start<input id="fs" type="time" value="${esc(x.s||'')}"></label><label>End<input id="fe" type="time" value="${esc(x.e||'')}"></label></div><div id="where"><label>Format<select id="ff">${[['','Not specified'],['virtual','Virtual'],['inperson','In person']].map(([v,n])=>`<option value="${v}" ${v===(x.format||'')?'selected':''}>${n}</option>`).join('')}</select></label><label id="wl">Meeting link<input id="fl" type="url" placeholder="https://" value="${esc(x.link||'')}"></label><label id="wp">Room, building or location<input id="fp" value="${esc(x.place||'')}"></label>${link&&x.format==='virtual'?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Join meeting</a>`:''}</div><p id="err" role="alert"></p><div class="row"><button class="p" id="ok">Save</button><button data-a="close">Cancel</button>${isNew?'':'<button id="del">Delete</button>'}<button class="g" id="ap">${x.applied?'Undo applied':'Applied'}</button></div>`);
+ const sync_=()=>{const dl=$('#fg').value==='deadline';$('#where').hidden=dl;$('#ap').hidden=isNew||!dl;$('#wl').hidden=$('#ff').value!=='virtual';$('#wp').hidden=$('#ff').value!=='inperson'};
+ $('#fg').onchange=$('#ff').onchange=sync_;sync_();
+ const store=applied=>{const n={...x,id:x.id||'m'+Date.now(),src:x.src||'Mine',title:$('#ft').value.trim(),date:$('#fd').value,s:$('#fs').value,e:$('#fe').value,tag:$('#fg').value,format:$('#ff').value,link:$('#fl').value.trim(),place:$('#fp').value.trim(),applied};
+  if(!n.title||!n.date||!!n.s!==!!n.e||(n.s&&n.e<=n.s))return $('#err').textContent='Add a title, a date, and an end time after the start (or no times).';
+  st.events=st.events.filter(y=>y.id!==n.id).concat(n);save();cur=n.date;$('#dlg').close();render();
+  const c=n.s?clash(n):[];if(c.length)note('Heads up: overlap','Saved, but it overlaps with '+c.map(y=>esc(y.title)).join(', ')+'.')};
+ $('#ok').onclick=()=>store(!!x.applied);$('#ap').onclick=()=>store(!x.applied);
+ const remove=()=>{st.events=st.events.filter(y=>y.id!==x.id);save();$('#dlg').close();render()};
+ if(!isNew)$('#del').onclick=()=>{if(x.src!=='Handshake')return remove();
+  const[h,msg,yes]=x.id[0]==='j'?['Remove this deadline?','Deleting this will also unsave the job.','Delete and unsave job']:x.id[0]==='a'?['Cancel this appointment?','Deleting this will also cancel your career center appointment.','Delete and cancel appointment']:['Cancel your registration?','Deleting this will also unregister you from the event.','Delete and unregister'];
+  modal(`<h2>${h}</h2><p><b>${esc(x.title)}</b>, ${when(x)}</p><p>${msg}</p><div class="row"><button class="p" id="yes">${yes}</button><button data-a="close">Keep it</button></div>`);
+  $('#yes').onclick=remove}}
+async function exportIcs(){
+ const d=s=>s.replace(/-/g,''),tx=s=>s.replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n');
+ const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//prototype//calendar//EN',...st.events.flatMap(x=>['BEGIN:VEVENT','UID:'+x.id.replace(/\s/g,'')+'@prototype','DTSTAMP:20270111T000000Z',...(x.s?['DTSTART:'+d(x.date)+'T'+x.s.replace(':','')+'00','DTEND:'+d(x.date)+'T'+x.e.replace(':','')+'00']:['DTSTART;VALUE=DATE:'+d(x.date),'DTEND;VALUE=DATE:'+d(iso(day(x.date,1)))]),'SUMMARY:'+tx(x.title),...(x.format==='virtual'&&x.link?['LOCATION:'+tx(x.link)]:x.format==='inperson'&&x.place?['LOCATION:'+tx(x.place)]:[]),'END:VEVENT']),'END:VCALENDAR'].join('\r\n');
+ const filename='my-calendar.ics';
+ try{if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(dl)return await dl.save({filename,data})}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=filename;a.click()}
+ catch(e){note('Not exported','The file wasn’t saved. Try Export again.')}}
+function importIcs(text){let n=0;
+ text.replace(/\r/g,'').replace(/\n[ \t]/g,'').split('BEGIN:VEVENT').slice(1).forEach((b,i)=>{
+  const get=k=>(b.match(new RegExp('^'+k+'[^:\\n]*:(.*)$','m'))||[])[1]?.trim();
+  const read=v=>{const m=v&&v.match(/(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)\d*(Z)?)?/);if(!m)return;let date=m[1]+'-'+m[2]+'-'+m[3],t=m[4]?m[4]+':'+m[5]:'';
+   if(m[6]){const z=new Date(date+'T'+t+'Z');date=iso(z);t=z.toTimeString().slice(0,5)}return{date,t}};
+  const a=read(get('DTSTART')),z=read(get('DTEND'));if(!a)return;
+  const id='f'+(get('UID')||Date.now()+'-'+i);st.events=st.events.filter(x=>x.id!==id);
+  st.events.push(mk(id,(get('SUMMARY')||'Untitled').replace(/\\([,;\\])/g,'$1'),a.date,a.t,a.t?(z&&z.date===a.date&&z.t>a.t?z.t:'23:59'):'','#526170','File'));n++;cur=a.date});
+ save();render();note('Import finished',n+' events added.')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-t],[data-a],[data-edit],[data-new],[data-mode],[data-tag]');if(!b)return;const s=b.dataset;
+ if(s.v){view=s.v;render()}else if(s.t)toggle(s.t);
+ else if(s.edit)edit(st.events.find(x=>x.id===s.edit));
+ else if(s.mode){mode=s.mode;render()}
+ else if(s.tag!==undefined)editTag(s.tag);
+ else if(s.new){if(s.slot===undefined)return edit({date:s.new});const m=Math.max(0,Math.min(1380,Math.round((e.clientY-b.getBoundingClientRect().top)/28)*30));edit({date:s.new,s:hm(m),e:hm(Math.min(1439,m+60))})}
+ else if(s.a==='addcal')modal(`<h2>Add calendar</h2><label>Calendar<select id="cn"><option>Outlook</option><option>Apple Calendar</option><option>Canvas</option><option value="">Other</option></select></label><label>Name, if you chose Other<input id="co"></label><p id="err" role="alert"></p><div class="row"><button class="p" data-a="savecal">Add calendar</button><button data-a="close">Cancel</button></div>`);
+ else if(s.a==='savecal'){const k=$('#cn').value||$('#co').value.trim();if(!k)return $('#err').textContent='Type a name for the calendar.';
+  if(!['Teamworks','Google Calendar'].includes(k)&&!(st.extra||[]).includes(k))st.extra=[...(st.extra||[]),k];sync(k,true);$('#dlg').close();render()}
+ else if(s.a==='close')$('#dlg').close();
+ else if(s.a==='today'){cur=TODAY;render()}
+ else if(s.a==='prev'||s.a==='next'){const k=s.a==='next'?1:-1;if(mode!=='month')cur=iso(day(cur,(mode==='day'?1:7)*k));else{const c=day(cur);cur=iso(new Date(c.getFullYear(),c.getMonth()+k,1,12))}render()}
+ else if(s.a==='export')exportIcs();
+ else if(s.a==='file')$('#file').click()});
+function sync(k,yes){st.events=st.events.filter(x=>x.src!==k);st.on=st.on.filter(x=>x!==k);if(yes){st.on.push(k);st.events.push(...sample(k))}save()}
+document.addEventListener('change',async e=>{if(e.target.dataset.show){const k=e.target.dataset.show;st.hidden=(st.hidden||[]).filter(y=>y!==k);if(!e.target.checked)st.hidden.push(k);save();return render()}if(e.target.closest('#sync')){const k=e.target.value;sync(k,e.target.checked);render();$('#sync').open=true;return}if(e.target.id==='file'&&e.target.files[0])importIcs(await e.target.files[0].text())});
+render();
+</script></body></html>
